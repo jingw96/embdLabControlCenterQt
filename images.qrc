@@ -1,0 +1,9 @@
+<RCC>
+    <qresource prefix="/images">
+        <file>images/black.png</file>
+        <file>images/blue.png</file>
+        <file>images/green.png</file>
+        <file>images/red.png</file>
+        <file>images/white.png</file>
+    </qresource>
+</RCC>
