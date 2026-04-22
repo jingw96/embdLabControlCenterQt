@@ -24,7 +24,7 @@ private:
 private:
     /* 串口对象 */
     QSerialPort *serialPort;
-
+    QByteArray m_recvBuf;
 
     void initSerialPort();
     /* 扫描系统可用串口 */

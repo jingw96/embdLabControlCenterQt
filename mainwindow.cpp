@@ -106,6 +106,7 @@ void MainWindow::sendPushButtonClicked()
 {
     /* 获取textEdit数据,转换成utf8格式的字节流 */
     QByteArray data = ui->textEdit->toPlainText().toUtf8();
+    data.append("\r\n");
     serialPort->write(data);
 }
 
@@ -192,7 +193,28 @@ void MainWindow::serialPortReadyRead()
 {
     /* 接收缓冲区中读取数据 */
     QByteArray buf = serialPort->readAll();
-    ui->textBrowser->insertPlainText(QString::fromUtf8(buf));
+    m_recvBuf.append(buf);
+   // qDebug() << "serialPortReadyRead(): Received: " << QString::fromUtf8(buf);
+
+    while (m_recvBuf.contains("\r\n")) {
+        int index = m_recvBuf.indexOf("\r\n");
+        QByteArray frameReceived = m_recvBuf.left(index);
+        QString strFrameReceived = QString::fromUtf8(frameReceived);
+        m_recvBuf.remove(0, index + 2);
+        ui->textBrowser->insertPlainText(strFrameReceived);
+        qDebug() << "Received: " << strFrameReceived;
+        
+        if (0 == QString::compare(strFrameReceived, "0", Qt::CaseInsensitive)) {
+            on_bRed_clicked();
+        } else if (0 == QString::compare(strFrameReceived, "1", Qt::CaseInsensitive)) {
+            on_bGreen_clicked();
+        } else if (0 == QString::compare(strFrameReceived, "2", Qt::CaseInsensitive)) {
+            on_bYellow_clicked();
+        } else if (0 == QString::compare(strFrameReceived, "3", Qt::CaseInsensitive)) {
+            on_bOff_clicked();
+        }
+    }
+    serialPort->flush();
 }
 
 void MainWindow::on_bRed_clicked()
