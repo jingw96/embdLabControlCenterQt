@@ -4,12 +4,15 @@
 #include <fcntl.h>
 #include <unistd.h>
 
+#define CONTROL_CENTER_VERSION "1.0.1"
+
 MainWindow::MainWindow(QWidget *parent) :
     QMainWindow(parent),
     ui(new Ui::MainWindow)
 {
     ui->setupUi(this);
     initSerialPort();
+    QDebug() << "ControlCenter: " << CONTROL_CENTER_VERSION;
 }
 
 MainWindow::~MainWindow()
