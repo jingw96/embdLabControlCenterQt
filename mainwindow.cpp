@@ -4,7 +4,7 @@
 #include <fcntl.h>
 #include <unistd.h>
 
-#define CONTROL_CENTER_VERSION "1.0.1"
+#define CONTROL_CENTER_VERSION "1.0.2"
 
 MainWindow::MainWindow(QWidget *parent) :
     QMainWindow(parent),
