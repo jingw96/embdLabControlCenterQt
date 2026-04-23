@@ -14,7 +14,6 @@ MainWindow::MainWindow(QWidget *parent) :
     ui->setupUi(this);
     on_bOff_clicked();
     initSerialPort();
-    qDebug() << "ControlCenter: " << CONTROL_CENTER_VERSION;
 
     /* 如果是ARM平台，直接设置大小为屏幕的大小 */
 #if __arm__
@@ -25,6 +24,7 @@ MainWindow::MainWindow(QWidget *parent) :
     this->resize(list_screen.at(0)->geometry().width(),
                  list_screen.at(0)->geometry().height());
 #endif
+    qDebug() << "｜----- ControlCenter: " << CONTROL_CENTER_VERSION << " -----｜";
 
 }
 
