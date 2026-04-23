@@ -3,16 +3,18 @@
 #include <QDebug>
 #include <fcntl.h>
 #include <unistd.h>
+#include <QScreen>
 
-#define CONTROL_CENTER_VERSION "1.0.2"
+#define CONTROL_CENTER_VERSION "1.0.3"
 
 MainWindow::MainWindow(QWidget *parent) :
     QMainWindow(parent),
     ui(new Ui::MainWindow)
 {
     ui->setupUi(this);
+    on_bOff_clicked();
     initSerialPort();
-    QDebug() << "ControlCenter: " << CONTROL_CENTER_VERSION;
+    qDebug() << "ControlCenter: " << CONTROL_CENTER_VERSION;
 
     /* 如果是ARM平台，直接设置大小为屏幕的大小 */
 #if __arm__
@@ -264,8 +266,10 @@ void MainWindow::serialPortReadyRead()
         } else if (0 == QString::compare(strFrameReceived, "1", Qt::CaseInsensitive)) {
             on_bGreen_clicked();
         } else if (0 == QString::compare(strFrameReceived, "2", Qt::CaseInsensitive)) {
-            on_bYellow_clicked();
+            on_bBlue_clicked();
         } else if (0 == QString::compare(strFrameReceived, "3", Qt::CaseInsensitive)) {
+            on_bYellow_clicked();
+        }else if (0 == QString::compare(strFrameReceived, "4", Qt::CaseInsensitive)) {
             on_bOff_clicked();
         }
     }
@@ -278,24 +282,25 @@ void MainWindow::on_bRed_clicked()
     int fd_r,fd_g,fd_b;
     char buf_r[64] = "/sys/class/leds/led4/brightness";
     char buf_g[64] = "/sys/class/leds/led3/brightness";
+    char buf_b[64] = "/sys/class/leds/led2/brightness";
 
     qDebug() << "Red clicked";
 
     fd_r = open(buf_r, O_RDWR);
     fd_g = open(buf_g, O_RDWR);
-    //fd_b = open(buf_b, O_RDWR);
+    fd_b = open(buf_b, O_RDWR);
     if (fd_r < 0 || fd_g < 0 || fd_b < 0) {
         perror("open failed");
         return;
     }
     write(fd_r, ledoff, 1);
     write(fd_g, ledoff, 1);
-    //write(fd_b, ledoff, 1);
+    write(fd_b, ledoff, 1);
 
     write(fd_r, ledon, 1);
     ::close(fd_r);
     ::close(fd_g);
-    //::close(fd_b);
+    ::close(fd_b);
     ui->m_label->setText("Red on");
 }
 
@@ -305,24 +310,52 @@ void MainWindow::on_bGreen_clicked()
     int fd_r,fd_g,fd_b;
     char buf_r[64] = "/sys/class/leds/led4/brightness";
     char buf_g[64] = "/sys/class/leds/led3/brightness";
+    char buf_b[64] = "/sys/class/leds/led2/brightness";
     qDebug() << "Green clicked";
 
     fd_r = open(buf_r, O_RDWR);
     fd_g = open(buf_g, O_RDWR);
-    //fd_b = open(buf_b, O_RDWR);
+    fd_b = open(buf_b, O_RDWR);
     if (fd_r < 0 || fd_g < 0 || fd_b < 0) {
         perror("open failed");
         return;
     }
     write(fd_r, ledoff, 1);
     write(fd_g, ledoff, 1);
-    //write(fd_b, ledoff, 1);
+    write(fd_b, ledoff, 1);
 
     write(fd_g, ledon, 1);
     ::close(fd_r);
     ::close(fd_g);
-    //::close(fd_b);
+    ::close(fd_b);
     ui->m_label->setText("Green on");
+}
+
+void MainWindow::on_bBlue_clicked()
+{
+    char ledon[3] = "0", ledoff[3] = "1";
+    int fd_r,fd_g,fd_b;
+    char buf_r[64] = "/sys/class/leds/led4/brightness";
+    char buf_g[64] = "/sys/class/leds/led3/brightness";
+    char buf_b[64] = "/sys/class/leds/led2/brightness";
+    qDebug() << "Blue clicked";
+
+    fd_r = open(buf_r, O_RDWR);
+    fd_g = open(buf_g, O_RDWR);
+    fd_b = open(buf_b, O_RDWR);
+    if (fd_r < 0 || fd_g < 0 || fd_b < 0) {
+        perror("open failed");
+        return;
+    }
+    write(fd_r, ledoff, 1);
+    write(fd_g, ledoff, 1);
+    write(fd_b, ledoff, 1);
+
+    write(fd_b, ledon, 1);
+    ::close(fd_r);
+    ::close(fd_g);
+    ::close(fd_b);
+    ui->m_label->setText("Blue on");
 }
 
 void MainWindow::on_bYellow_clicked()
@@ -331,47 +364,65 @@ void MainWindow::on_bYellow_clicked()
     int fd_r,fd_g,fd_b;
     char buf_r[64] = "/sys/class/leds/led4/brightness";
     char buf_g[64] = "/sys/class/leds/led3/brightness";
-    qDebug() << "Yellow clicked";
+    char buf_b[64] = "/sys/class/leds/led2/brightness";
+    qDebug() << "White clicked";
 
     fd_r = open(buf_r, O_RDWR);
     fd_g = open(buf_g, O_RDWR);
-    //fd_b = open(buf_b, O_RDWR);
+    fd_b = open(buf_b, O_RDWR);
     if (fd_r < 0 || fd_g < 0 || fd_b < 0) {
         perror("open failed");
         return;
     }
     write(fd_r, ledoff, 1);
     write(fd_g, ledoff, 1);
-    //write(fd_b, ledoff, 1);
+    write(fd_b, ledoff, 1);
 
     write(fd_r, ledon, 1);
     write(fd_g, ledon, 1);
+    write(fd_b, ledon, 1);
     ::close(fd_r);
     ::close(fd_g);
-    //::close(fd_b);
-    ui->m_label->setText("Yellow on");
+    ::close(fd_b);
+    ui->m_label->setText("White on");
 }
 
 void MainWindow::on_bOff_clicked()
 {
     char ledon[3] = "0", ledoff[3] = "1";
-    int fd_r,fd_g,fd_b;
+    int fd_r,fd_g,fd_b, fd_1;
     char buf_r[64] = "/sys/class/leds/led4/brightness";
     char buf_g[64] = "/sys/class/leds/led3/brightness";
+    char buf_b[64] = "/sys/class/leds/led2/brightness";
+    char buf_1[64] = "/sys/class/leds/led1/brightness";
+
     qDebug() << "Off clicked";
 
     fd_r = open(buf_r, O_RDWR);
     fd_g = open(buf_g, O_RDWR);
-    //fd_b = open(buf_b, O_RDWR);
+    fd_b = open(buf_b, O_RDWR);
+
     if (fd_r < 0 || fd_g < 0 || fd_b < 0) {
         perror("open failed");
         return;
     }
     write(fd_r, ledoff, 1);
     write(fd_g, ledoff, 1);
+    write(fd_b, ledoff, 1);
+
 
     ::close(fd_r);
     ::close(fd_g);
-    //::close(fd_b);
+    ::close(fd_b);
+
+
+    fd_1 = open(buf_1, O_RDWR);
+    if (fd_1 < 0) {
+        perror("led1 open failed");
+    } else {
+        write(fd_1, ledoff, 1);
+        ::close(fd_1);
+    }
+
     ui->m_label->setText("Off");
 }

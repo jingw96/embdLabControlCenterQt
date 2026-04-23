@@ -38,6 +38,7 @@ private:
     /* 停止位项初始化 */
     void stopBitsItemInit();
 
+    void on_bBlue_clicked();
 
 private slots:
     void sendPushButtonClicked();
