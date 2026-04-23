@@ -13,6 +13,17 @@ MainWindow::MainWindow(QWidget *parent) :
     ui->setupUi(this);
     initSerialPort();
     QDebug() << "ControlCenter: " << CONTROL_CENTER_VERSION;
+
+    /* 如果是ARM平台，直接设置大小为屏幕的大小 */
+#if __arm__
+    /* 获取屏幕的分辨率，Qt官方建议使用这
+     * 种方法获取屏幕分辨率，防上多屏设备导致对应不上
+     */
+    QList <QScreen *> list_screen = QGuiApplication::screens();
+    this->resize(list_screen.at(0)->geometry().width(),
+                 list_screen.at(0)->geometry().height());
+#endif
+
 }
 
 MainWindow::~MainWindow()
